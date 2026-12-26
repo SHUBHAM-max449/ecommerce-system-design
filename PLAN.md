@@ -80,7 +80,8 @@ Replace the mock data with a real service at each step. Local ports: product 800
 7. [x] `order-status-service` (owns orders in MySQL `orders_db`; internal create and status update, user read; server-side fulfilment timer). The Orders pages are wired together with step 8, because only checkout-service can create real orders.
 8. [x] `checkout-service` (server-side orchestration of cart, prices, inventory, order and payment; replaces the mock checkout; Orders pages wired to order-status-service)
 - [ ] Wire the frontend to each service as it is finished.
-- [ ] End-to-end test: search -> add to cart -> checkout -> pay -> see order status.
+- [x] Every service has a Dockerfile (non-root user) and runs from `docker compose up -d` together with the databases.
+- [x] End-to-end test: search -> add to cart -> checkout -> pay -> see order status (also verified against the containers).
 
 ### Stage 3: Deploy to AWS (`eu-north-1`)
 - [ ] Terraform in `infra/` referencing `vpc-02cb2df1fcebb2cfe` through a `data` source only. Tag everything `Project = "ecom-sd"`.

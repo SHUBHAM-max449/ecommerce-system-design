@@ -36,16 +36,16 @@ Thirteen separate running programs:
 | Program | What it is | Runs as | Port |
 |---|---|---|---|
 | **React frontend** | the shop UI in your browser | Vite dev server (Node process) | 5173 |
-| **product-service** | the backend API for products (reads and writes) | Python/FastAPI process in your `.venv` | 8001 |
-| **search-service** | the backend API for searching products (read-only) | Python/FastAPI process in your `.venv` | 8002 |
-| **user-service** | register, login, who-am-I; issues login tokens (JWT) | Python/FastAPI process in your `.venv` | 8003 |
+| **product-service** | the backend API for products (reads and writes) | Docker container | 8001 |
+| **search-service** | the backend API for searching products (read-only) | Docker container | 8002 |
+| **user-service** | register, login, who-am-I; issues login tokens (JWT) | Docker container | 8003 |
 | **MySQL** | databases for users and orders | Docker container | 3306 |
-| **cart-service** | each user's shopping cart; checks the login token | Python/FastAPI process in your `.venv` | 8004 |
+| **cart-service** | each user's shopping cart; checks the login token | Docker container | 8004 |
 | **PostgreSQL** | database for carts (inventory joins it later) | Docker container | 5432 |
-| **payment-service** | charges an order once (idempotent), mock gateway; stores only the last 4 card digits | Python/FastAPI process in your `.venv` | 8006 |
-| **inventory-service** | live stock per product; hold (reserve), sell (commit) or give back (release) stock | Python/FastAPI process in your `.venv` | 8008 |
-| **order-status-service** | owns all orders and their status history; moves paid orders through shipping steps on a timer | Python/FastAPI process in your `.venv` | 8007 |
-| **checkout-service** | runs a purchase step by step (cart, prices, stock hold, order, payment, commit or release); has no database | Python/FastAPI process in your `.venv` | 8005 |
+| **payment-service** | charges an order once (idempotent), mock gateway; stores only the last 4 card digits | Docker container | 8006 |
+| **inventory-service** | live stock per product; hold (reserve), sell (commit) or give back (release) stock | Docker container | 8008 |
+| **order-status-service** | owns all orders and their status history; moves paid orders through shipping steps on a timer | Docker container | 8007 |
+| **checkout-service** | runs a purchase step by step (cart, prices, stock hold, order, payment, commit or release); has no database | Docker container | 8005 |
 | **MongoDB** | the database server | Docker container | 27017 |
 | **mongo-express** | web page to browse MongoDB | Docker container | 8081 |
 
