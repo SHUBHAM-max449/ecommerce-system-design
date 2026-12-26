@@ -1,0 +1,2 @@
+CREATE DATABASE IF NOT EXISTS orders_db;
+GRANT ALL PRIVILEGES ON orders_db.* TO 'app'@'%';
