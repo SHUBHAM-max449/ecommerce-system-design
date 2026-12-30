@@ -132,7 +132,7 @@ Where they live:
 | | Now (your Mac) | Later (AWS) |
 |---|---|---|
 | Frontend | Vite dev server | static files on S3 + CloudFront |
-| product-service | process in `.venv` | container on ECS Fargate |
+| product-service | container (Docker Compose) | container on ECS Fargate |
 | MongoDB | Docker container | a MongoDB container on Fargate, or DocumentDB |
 
 The service finds the database through one setting, `MONGO_URL`. Locally it is `mongodb://localhost:27017`. In AWS it would be the database's address. The code doesn't change.

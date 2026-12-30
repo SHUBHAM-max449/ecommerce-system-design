@@ -7,7 +7,7 @@ Reference: [System Design 3 HTML](System%20Design%203_%20E-Commerce%20Platform%2
 - **Region:** `eu-north-1` (only region permitted by Org SCP `p-ghrfv3oo`)
 - **Existing VPC (KEEP on teardown):** `vpc-02cb2df1fcebb2cfe` (`172.31.0.0/16`, default VPC)
 - **Compute:** ECS Fargate (allowed). Managed Kafka (MSK) is denied by the SCP, so Kafka (later) runs as a Fargate task.
-- **Lifecycle:** Build and test locally -> deploy to AWS per stage -> `terraform destroy` everything except the VPC.
+- **Lifecycle:** Build and test locally -> create the AWS parts by hand in the console, one part at a time -> keep Terraform in step so one `terraform destroy` removes everything except the VPC.
 
 ---
 
@@ -84,10 +84,24 @@ Replace the mock data with a real service at each step. Local ports: product 800
 - [x] End-to-end test: search -> add to cart -> checkout -> pay -> see order status (also verified against the containers).
 
 ### Stage 3: Deploy to AWS (`eu-north-1`)
-- [ ] Terraform in `infra/` referencing `vpc-02cb2df1fcebb2cfe` through a `data` source only. Tag everything `Project = "ecom-sd"`.
-- [ ] ECR repos, ECS cluster, one Fargate service per backend service, one ALB with path routing.
-- [ ] RDS MySQL and PostgreSQL, MongoDB (Fargate task or DocumentDB), S3 for images and frontend hosting (CloudFront).
-- [ ] Push images, deploy, test on the ALB URL.
+**Decision: the infrastructure is created by hand in the AWS console, one part at a time, and Terraform is kept up to date as we go so everything can be destroyed at once.**
+
+Working rules for every part:
+1. Create the part in the console (exact values come from this plan). Tag every resource `Project = ecom-sd`.
+2. Right after it works, write the matching Terraform in `infra/` and bring the console-made resource under Terraform with `terraform import`. A resource that is not in the Terraform state would be missed by `terraform destroy`, so a part is not finished until it is imported.
+3. `terraform plan` must show no changes (no drift) before moving to the next part.
+4. The VPC `vpc-02cb2df1fcebb2cfe` is only read through a `data` source. It is never created, imported or destroyed.
+5. Secrets (JWT secret, internal key, database passwords) go into Secrets Manager. The local dev values from `docker-compose.yml` are never reused.
+
+Parts, in order:
+- [x] 1. ECR repositories; build and push the eight service images.
+- [x] 2. Security groups, IAM roles and Secrets Manager.
+- [x] 3. RDS MySQL and RDS PostgreSQL (`users_db`, `orders_db`, `cart_db`, `payment_db`, `inventory_db`).
+- [x] 4. MongoDB (Fargate task or DocumentDB).
+- [x] 5. ECS cluster and one Fargate service per backend service.
+- [x] 6. Application load balancer with path routing (`/v1/...`); internal endpoints are not reachable from the internet.
+- [x] 7. Frontend: private S3 bucket + CloudFront (`/v1/*` goes to the ALB, everything else to S3; unknown paths return `index.html`).
+- [x] 8. Push images, deploy, test the full purchase flow on the CloudFront URL.
 
 ### Stage 4: Make it robust (one item at a time)
 - [ ] Redis: cart cache, search cache, `SETNX` inventory lock.
@@ -98,7 +112,8 @@ Replace the mock data with a real service at each step. Local ports: product 800
 - [ ] Failure flows: payment failure, checkout timeout releasing reserved stock.
 
 ### Stage 5: Teardown
-- [ ] `terraform destroy` (empty ECR/S3 first if needed).
+- [ ] `terraform plan` shows nothing left to create or change, then `terraform destroy` (empty ECR/S3 first if needed).
+- [ ] Search for leftovers by tag (`Project = ecom-sd`) to catch anything created in the console but never imported.
 - [ ] Confirm `vpc-02cb2df1fcebb2cfe` is intact.
 - [ ] Check for leftovers: RDS snapshots, volumes, ECR images, log groups, Elastic IPs, secrets.
 - [ ] Delete or deactivate the `ecom-admin` access keys.
